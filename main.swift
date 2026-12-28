@@ -73,6 +73,22 @@ let app = NSApplication.shared
   view.cacheDisplay(in: view.bounds, to: rep)
   try! rep.representation(using: .png, properties: [:])!.write(
     to: URL(fileURLWithPath: "preview.png"))
+  window.center()
+  window.orderFrontRegardless()
+  func rotors(_ layer: CALayer) -> [CALayer] {
+    if layer.animation(forKey: "spin") != nil { return [layer] }
+    return (layer.sublayers ?? []).flatMap(rotors)
+  }
+  RunLoop.main.run(until: Date().addingTimeInterval(0.25))
+  let wheels = rotors(view.layer!)
+  precondition(wheels.count == 2)
+  let first = wheels.map { $0.presentation()?.transform.m11 }
+  RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+  for (i,wheel) in wheels.enumerated() {
+    let second = wheel.presentation()?.transform.m11
+    print("rotation",i,first[i] as Any, second as Any)
+    if wheel.speed > 0 { precondition(first[i] != second) }
+  }
 #else
   let delegate = Delegate()
   app.delegate = delegate

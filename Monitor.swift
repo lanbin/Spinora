@@ -3,13 +3,8 @@ import SwiftUI
 struct Fan {
   var counter: Counter
   var rpm: Double?
-  var phase = 0.0
-  var stamp = ProcessInfo.processInfo.systemUptime
   var speed: Double { (rpm ?? 0) / 7500 }
-  func angle(_ now: Double) -> Double { phase + max(0, now - stamp) * speed * 360 }
   mutating func update(_ value: Double?, _ now: Double) {
-    phase = angle(now).truncatingRemainder(dividingBy: 360)
-    stamp = now
     rpm = value.flatMap { (0...15000).contains($0) ? $0 : nil }
     counter.sample(rpm, at: now)
   }

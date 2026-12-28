@@ -1,61 +1,54 @@
 import SwiftUI
 
 private let ice = Color(red: 0.31, green: 0.92, blue: 1)
-private let amber = Color(red: 1, green: 0.61, blue: 0.25)
 private let night = Color(red: 0.045, green: 0.075, blue: 0.125)
 private let bay = NSImage(contentsOf: Bundle.main.url(forResource: "Bay", withExtension: "png")!)!
 
-struct Rotor: View {
+private struct Rotor: NSViewRepresentable {
   let fan: Fan
-  let tint: Color
   let visible: Bool
   @Environment(\.accessibilityReduceMotion) var reduce
-  var body: some View {
-    let active = fan.speed > 0
-    let highlight = active ? tint : Color.gray
-    TimelineView(.animation(minimumInterval: 1 / 30, paused: !active || !visible || reduce)) { _ in
-      Canvas { c, size in
-        c.translateBy(x: 72, y: 72)
-        func disc(_ r: CGFloat) -> Path {
-          Path(ellipseIn: CGRect(x: -r, y: -r, width: r * 2, height: r * 2))
-        }
-        c.fill(
-          disc(72),
-          with: .radialGradient(
-            Gradient(colors: [highlight.opacity(0.65), night, .black]), center: .zero,
-            startRadius: 12, endRadius: 72))
-        c.stroke(disc(69), with: .color(highlight.opacity(0.65)), lineWidth: 1.5)
-        c.rotate(by: .degrees(fan.angle(ProcessInfo.processInfo.systemUptime)))
-        var blade = Path()
-        blade.move(to: CGPoint(x: -4, y: -14))
-        blade.addQuadCurve(to: CGPoint(x: 0, y: -66), control: CGPoint(x: -14, y: -42))
-        blade.addQuadCurve(to: CGPoint(x: 24, y: -61), control: CGPoint(x: 14, y: -66))
-        blade.addQuadCurve(to: CGPoint(x: 4, y: -14), control: CGPoint(x: 1, y: -45))
-        blade.closeSubpath()
-        for i in 0..<13 {
-          let edge = i == 0 ? highlight : Color(red: 0.75, green: 0.81, blue: 0.89)
-          c.fill(
-            blade,
-            with: .linearGradient(
-              Gradient(colors: [edge, Color(white: 0.38), night, highlight.opacity(0.45)]),
-              startPoint: CGPoint(x: -7, y: -50), endPoint: CGPoint(x: 14, y: -42)))
-          c.stroke(blade, with: .color(edge.opacity(0.55)), lineWidth: 0.65)
-          c.rotate(by: .degrees(360 / 13.0))
-        }
-        c.fill(
-          disc(21),
-          with: .linearGradient(
-            Gradient(colors: [.white, .gray, night]), startPoint: CGPoint(x: 0, y: -20),
-            endPoint: CGPoint(x: 0, y: 18)))
-        c.fill(disc(18), with: .color(night))
-        var arc = Path()
-        arc.addArc(
-          center: .zero, radius: 14, startAngle: .degrees(0), endAngle: .degrees(235),
-          clockwise: false)
-        c.stroke(arc, with: .color(highlight), lineWidth: 2)
-        c.fill(disc(6), with: .color(highlight))
-      }
-    }.frame(width: 144, height: 144).accessibilityHidden(true)
+
+  final class Wheel: NSView {
+    static let image = NSImage(
+      contentsOf: Bundle.main.url(forResource: "Rotor", withExtension: "png")!)!
+    let disc = CALayer()
+    override init(frame: NSRect) {
+      super.init(frame: frame)
+      wantsLayer = true
+      disc.frame = bounds
+      disc.contents = Self.image
+      disc.minificationFilter = .trilinear
+      layer!.addSublayer(disc)
+      let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+      spin.fromValue = 0.0
+      spin.toValue = -2 * Double.pi
+      spin.duration = 1
+      spin.repeatCount = .infinity
+      spin.timingFunction = CAMediaTimingFunction(name: .linear)
+      spin.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+      disc.speed = 0
+      disc.add(spin, forKey: "spin")
+    }
+    required init?(coder: NSCoder) { nil }
+    func setSpeed(_ rate: Float) {
+      guard rate != disc.speed else { return }
+      // Rebase local time so every RPM change preserves the displayed angle.
+      let now = CACurrentMediaTime()
+      let local = disc.convertTime(now, from: nil)
+      CATransaction.begin()
+      CATransaction.setDisableActions(true)
+      disc.beginTime = now
+      disc.timeOffset = local
+      disc.speed = rate
+      CATransaction.commit()
+    }
+  }
+  func makeNSView(context: Context) -> Wheel {
+    Wheel(frame: NSRect(x: 0, y: 0, width: 144, height: 144))
+  }
+  func updateNSView(_ view: Wheel, context: Context) {
+    view.setSpeed(visible && !reduce ? Float(fan.speed) : 0)
   }
 }
 
@@ -66,7 +59,7 @@ struct Panel: View {
     let id = index(side)
     let fan = model.fans[id]
     let active = fan.speed > 0
-    let tint = side == 0 ? ice : amber
+    let tint = ice
     return VStack(alignment: .leading, spacing: 7) {
       HStack {
         Text(side == 0 ? "左风扇" : "右风扇").bold()
@@ -96,7 +89,9 @@ struct Panel: View {
       ZStack(alignment: .topLeading) {
         Image(nsImage: bay).resizable().frame(width: 540, height: 360)
         ForEach(0..<2) { i in
-          Rotor(fan: model.fans[index(i)], tint: i == 0 ? ice : amber, visible: model.visible)
+          Rotor(fan: model.fans[index(i)], visible: model.visible)
+            .frame(width: 144, height: 144).saturation(model.fans[index(i)].speed > 0 ? 1 : 0)
+            .accessibilityHidden(true)
             .position(x: i == 0 ? 92 : 448, y: 175)
         }
       }.frame(width: 540, height: 360)

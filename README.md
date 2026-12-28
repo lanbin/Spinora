@@ -6,7 +6,9 @@
 
 ## 使用
 
-适用于搭载双风扇的 Apple Silicon MacBook Pro，需 macOS 14 或以上。安装 Xcode 命令行工具后，在项目目录运行：
+适用于搭载双风扇的 Apple Silicon MacBook Pro，需 macOS 14 或以上。
+
+[下载 Mac 版](https://github.com/lanbin/FanLog/releases/latest/download/FanLog-macOS-arm64.zip) · 本地签名，未经 Apple 公证。也可安装 Xcode 命令行工具后在项目目录运行
 
 ```sh
 ./build.sh

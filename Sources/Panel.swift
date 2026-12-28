@@ -2,7 +2,6 @@ import SwiftUI
 
 private let ice = Color(red: 0.31, green: 0.92, blue: 1)
 private let night = Color(red: 0.045, green: 0.075, blue: 0.125)
-private let bay = NSImage(contentsOf: Bundle.main.url(forResource: "Bay", withExtension: "png")!)!
 
 struct Panel: View {
   @ObservedObject var model: Monitor
@@ -42,27 +41,41 @@ struct Panel: View {
   var body: some View {
     VStack(spacing: 0) {
       ZStack {
-        Image(nsImage: bay).resizable().scaledToFill().frame(width: 800, height: 354).offset(y: 6)
+        Image(nsImage: model.theme.background).resizable().scaledToFill().frame(
+          width: 800, height: 354
+        ).offset(y: model.theme.config.offsetY ?? 0)
         ForEach(0..<2) { side in
           let fan = model.fans[Monitor.displayOrder[side]]
-          Rotor(fan: fan, visible: model.visible)
-            .frame(width: 212, height: 212).saturation(fan.speed > 0 ? 1 : 0)
+          let wheel = model.theme.wheels[side]
+          Rotor(fan: fan, visible: model.visible, artwork: wheel).id(model.theme.id)
+            .frame(width: wheel.position.diameter, height: wheel.position.diameter).saturation(
+              fan.speed > 0 ? 1 : 0
+            )
             .accessibilityHidden(true)
-            .position(x: side == 0 ? 136 : 664, y: 175)
+            .position(x: wheel.position.x, y: wheel.position.y)
         }
       }.frame(width: 800, height: 354).clipped()
+        .overlay(alignment: .bottom) {
+          if model.simulating || (model.canSimulate && model.fans.allSatisfy { $0.rpm == nil }) {
+            Text(t(model.simulating ? "simHelp" : "noFan")).font(.system(size: 12, weight: .medium))
+              .padding(.horizontal, 14).padding(.vertical, 6).background(
+                .black.opacity(0.8), in: Capsule()
+              ).padding(.bottom, 12)
+          }
+        }
       HStack(spacing: 0) {
         stats(0)
         Rectangle().fill(.white.opacity(0.17)).frame(width: 1, height: 56)
         VStack(spacing: 8) {
-          Text(t("time")).font(.system(size: 12)).foregroundStyle(.secondary)
+          Text(t(model.simulating ? "simulation" : "time")).font(.system(size: 12)).foregroundStyle(
+            .secondary)
           ZStack(alignment: Alignment(horizontal: .center, vertical: .firstTextBaseline)) {
             // Match the RPM line metrics while keeping the clock centered.
             Text("0").font(Numerals.font(29)).hidden()
             Text(model.usage.display).font(Numerals.font(17))
               .lineLimit(1).minimumScaleFactor(0.75)
           }
-        }.frame(width: 132).help(t("timeHelp"))
+        }.frame(width: 132).help(t(model.simulating ? "simHelp" : "timeHelp"))
         Rectangle().fill(.white.opacity(0.17)).frame(width: 1, height: 56)
         stats(1)
       }.frame(height: 96)

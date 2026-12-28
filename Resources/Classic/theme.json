@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Classic",
+  "background": "Bay.png",
+  "offsetY": 6,
+  "left":  { "x": 136, "y": 175, "diameter": 212, "rotor": "Rotor.png", "wake": "Wake.png" },
+  "right": { "x": 664, "y": 175, "diameter": 212, "rotor": "Rotor.png", "wake": "Wake.png" }
+}

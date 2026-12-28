@@ -12,7 +12,7 @@ fi
 contents="$dest/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 swiftc -O -swift-version 6 -target arm64-apple-macos14.0 \
-  Sources/{AppDelegate,Counter,Language,Monitor,Panel,RollingTotal,Rotor,SMC}.swift "$entry" \
+  Sources/{AppDelegate,Counter,Language,Monitor,Panel,RollingTotal,Rotor,SMC,Theme}.swift "$entry" \
   -o "$contents/MacOS/Spinora"
 cp Info.plist "$contents/"
 cp -R Resources/* "$contents/Resources/"

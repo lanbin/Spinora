@@ -3,25 +3,24 @@ import SwiftUI
 struct Rotor: NSViewRepresentable {
   let fan: Fan
   let visible: Bool
+  let artwork: Theme.Wheel
   @Environment(\.accessibilityReduceMotion) var reduce
 
   final class Wheel: NSView {
-    static let image = NSImage(
-      contentsOf: Bundle.main.url(forResource: "Rotor", withExtension: "png")!)!
-    static let wakeImage = NSImage(
-      contentsOf: Bundle.main.url(forResource: "Wake", withExtension: "png")!)!
     let wake = CALayer()
     let disc = CALayer()
-    override init(frame: NSRect) {
+    init(artwork: Theme.Wheel) {
+      let frame = NSRect(
+        x: 0, y: 0, width: artwork.position.diameter, height: artwork.position.diameter)
       super.init(frame: frame)
       wantsLayer = true
       wake.frame = bounds
-      wake.contents = Self.wakeImage
+      wake.contents = artwork.wake
       wake.minificationFilter = .trilinear
       wake.speed = 0
       layer!.addSublayer(wake)
       disc.frame = bounds
-      disc.contents = Self.image
+      disc.contents = artwork.image
       disc.minificationFilter = .trilinear
       layer!.addSublayer(disc)
       let spin = CABasicAnimation(keyPath: "transform.rotation.z")
@@ -57,7 +56,7 @@ struct Rotor: NSViewRepresentable {
       wake.timeOffset = wake.convertTime(now, from: nil)
       wake.beginTime = now
       wake.speed = min(rate, 4.5 * rate / (rate + 26))
-      disc.opacity = max(0.12, 1 / (1 + rate * rate / 260))
+      disc.opacity = wake.contents == nil ? 1 : max(0.12, 1 / (1 + rate * rate / 260))
       disc.beginTime = now
       disc.timeOffset = local
       disc.speed = rate
@@ -65,7 +64,7 @@ struct Rotor: NSViewRepresentable {
     }
   }
   func makeNSView(context: Context) -> Wheel {
-    Wheel(frame: NSRect(x: 0, y: 0, width: 212, height: 212))
+    Wheel(artwork: artwork)
   }
   func updateNSView(_ view: Wheel, context: Context) {
     view.setSpeed(visible && !reduce ? Float(fan.speed) : 0)

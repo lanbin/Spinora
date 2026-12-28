@@ -6,8 +6,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var window: NSWindow!
   var item: NSStatusItem!
   func applicationDidFinishLaunching(_ notification: Notification) {
-    configureMenu()
     monitor.start()
+    monitor.menuChanged = { [weak self] in self?.configureMenu() }
+    configureMenu()
     configureWindow()
     configureStatusItem()
     show()
@@ -19,7 +20,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let appMenu = NSMenu(title: "Spinora")
     menu.addItem(withTitle: "Spinora", action: nil, keyEquivalent: "").submenu = appMenu
     let languages = NSMenu(title: t("language"))
-    appMenu.addItem(withTitle: t("language"), action: nil, keyEquivalent: "").submenu = languages
+    menu.addItem(withTitle: t("language"), action: nil, keyEquivalent: "").submenu = languages
     for language in Language.allCases {
       let name = language == .system ? t("system") : language.name
       let option = languages.addItem(
@@ -28,7 +29,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       option.representedObject = language.rawValue
       option.state = monitor.language == language ? .on : .off
     }
-    appMenu.addItem(.separator())
+    let themes = NSMenu(title: t("theme"))
+    menu.addItem(withTitle: t("theme"), action: nil, keyEquivalent: "").submenu = themes
+    themes.addItem(withTitle: monitor.theme.config.name, action: nil, keyEquivalent: "")
+    themes.addItem(.separator())
+    func command(_ parent: NSMenu, _ key: String, _ action: Selector) {
+      parent.addItem(withTitle: t(key), action: action, keyEquivalent: "").target = self
+    }
+    command(themes, "loadTheme", #selector(chooseTheme))
+    command(themes, "classic", #selector(restoreTheme))
+    command(themes, "exportTheme", #selector(exportTheme))
+    if monitor.canSimulate {
+      let simulation = NSMenu(title: t("simulation"))
+      menu.addItem(withTitle: t("simulation"), action: nil, keyEquivalent: "").submenu = simulation
+      command(simulation, monitor.simulating ? "stopSim" : "startSim", #selector(toggleSimulation))
+      if monitor.simulating {
+        simulation.addItem(.separator())
+        let sliders = NSMenuItem()
+        let host = NSHostingView(rootView: SimulationControls(model: monitor))
+        host.setFrameSize(host.fittingSize)
+        sliders.view = host
+        simulation.addItem(sliders)
+      }
+    }
+    let reset = NSMenu(title: t("reset"))
+    menu.addItem(withTitle: t("reset"), action: nil, keyEquivalent: "").submenu = reset
+    for scope in ResetScope.allCases {
+      let option = reset.addItem(
+        withTitle: t(scope.rawValue) + "…", action: #selector(confirmReset(_:)), keyEquivalent: "")
+      option.target = self
+      option.representedObject = scope.rawValue
+    }
     appMenu.addItem(
       withTitle: t("hide"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     appMenu.addItem(
@@ -41,6 +72,54 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       withTitle: t("minimize"), action: #selector(NSWindow.performMiniaturize(_:)),
       keyEquivalent: "m")
     NSApp.mainMenu = menu
+  }
+
+  @objc private func confirmReset(_ sender: NSMenuItem) {
+    guard let key = sender.representedObject as? String, let scope = ResetScope(rawValue: key)
+    else { return }
+    let t = monitor.language.text
+    let simulated = monitor.simulating
+    let alert = NSAlert()
+    alert.messageText = t(key)
+    alert.informativeText = t(simulated ? "resetSim" : "resetWarning")
+    alert.addButton(withTitle: t("cancel")).keyEquivalent = "\r"
+    alert.addButton(withTitle: t("reset")).hasDestructiveAction = true
+    guard alert.runModal() == .alertSecondButtonReturn, simulated == monitor.simulating else {
+      return
+    }
+    monitor.reset(scope)
+  }
+
+  @objc private func toggleSimulation() {
+    monitor.setSimulation(!monitor.simulating)
+    show()
+  }
+
+  private func directory(_ title: String) -> URL? {
+    let picker = NSOpenPanel()
+    picker.canChooseDirectories = true
+    picker.canChooseFiles = false
+    picker.canCreateDirectories = true
+    picker.title = monitor.language.text(title)
+    return picker.runModal() == .OK ? picker.url : nil
+  }
+  @objc private func chooseTheme() {
+    guard let url = directory("loadTheme") else { return }
+    do { try monitor.loadTheme(url) } catch {
+      let alert = NSAlert()
+      alert.messageText = monitor.language.text("badTheme")
+      alert.informativeText = error.localizedDescription
+      alert.runModal()
+    }
+  }
+  @objc private func restoreTheme() { try? monitor.loadTheme(nil) }
+  @objc private func exportTheme() {
+    guard let folder = directory("exportTheme") else { return }
+    let target = folder.appendingPathComponent("Spinora-Classic")
+    do {
+      try FileManager.default.copyItem(at: Theme.classicURL, to: target)
+      NSWorkspace.shared.activateFileViewerSelecting([target])
+    } catch { NSAlert(error: error).runModal() }
   }
 
   @objc private func selectLanguage(_ sender: NSMenuItem) {
@@ -104,4 +183,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     return true
   }
   func applicationWillTerminate(_ notification: Notification) { monitor.save() }
+}
+
+private struct SimulationControls: View {
+  @ObservedObject var model: Monitor
+  var body: some View {
+    VStack(spacing: 12) {
+      ForEach(0..<2) { side in
+        let rpm = model.fans[Monitor.displayOrder[side]].rpm ?? 0
+        VStack(spacing: 3) {
+          HStack {
+            Text(model.language.text(side == 0 ? "left" : "right"))
+            Spacer()
+            Text("\(Int(rpm)) RPM").monospacedDigit()
+          }
+          Slider(
+            value: Binding(get: { rpm }, set: { model.adjust(side: side, rpm: $0) }), in: 0...8000,
+            step: 100)
+        }
+      }
+    }.frame(width: 230).padding(14)
+  }
 }

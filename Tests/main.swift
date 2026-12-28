@@ -24,6 +24,11 @@ print("Display:", m.language.text("left"), m.language.text("time"), Numerals.nam
 m.poll()
 Thread.sleep(forTimeInterval: 1)
 m.poll()
+if m.fans.contains(where: { $0.rpm == nil }) {
+  print("Dual-fan hardware unavailable. Using sample RPM for rendering checks.")
+  m.ingest([900, 1800], count: 2, at: 1)
+  m.ingest([900, 1800], count: 2, at: 2)
+}
 m.save()
 let restored = Monitor(prefs)
 precondition(m.language == restored.language)
@@ -105,3 +110,62 @@ for _ in 0..<16 {
 }
 print("Distinct unit digits during half a second:", observed.count)
 precondition(observed.count > 2)
+
+// Exercise reset and simulation against an isolated preferences domain.
+let sandbox = Monitor(prefs)
+sandbox.ingest([600, 1200], count: 2, at: 1)
+sandbox.ingest([600, 1200], count: 2, at: 2)
+let savedTime = sandbox.usage.seconds
+sandbox.reset(.turns)
+precondition(
+  sandbox.fans.allSatisfy { $0.counter.turns == 0 } && sandbox.usage.seconds == savedTime)
+let start = ProcessInfo.processInfo.systemUptime
+sandbox.ingest([600, 1200], count: 2, at: start + 1)
+let totals = sandbox.fans.map { $0.counter.turns }
+sandbox.reset(.time)
+precondition(
+  totals[0] > 0 && sandbox.usage.seconds == 0 && sandbox.fans.map { $0.counter.turns } == totals)
+sandbox.ingest([0, nil], count: 1, at: start + 2)
+sandbox.setSimulation(true)
+precondition(!sandbox.canSimulate && !sandbox.simulating)
+for offset in 3...5 { sandbox.ingest([nil, nil], count: nil, at: start + Double(offset)) }
+precondition(sandbox.canSimulate)
+let realTurns = sandbox.fans.map { $0.counter.turns }
+let realTime = sandbox.usage.seconds
+sandbox.setSimulation(true)
+sandbox.adjust(side: 0, rpm: 0)
+sandbox.adjust(side: 1, rpm: 4500)
+sandbox.reset(.both)
+sandbox.ingest([nil, nil], count: 0, at: ProcessInfo.processInfo.systemUptime + 1)
+precondition(sandbox.fans[1].counter.turns == 0 && sandbox.fans[0].counter.turns >= 74)
+sandbox.save()
+sandbox.ingest([0, 0], count: 2, at: start + 9)
+precondition(
+  !sandbox.simulating && sandbox.fans.map { $0.counter.turns } == realTurns
+    && sandbox.usage.seconds == realTime)
+sandbox.reset(.both)
+let check = Monitor(prefs)
+precondition(check.fans.allSatisfy { $0.counter.turns == 0 } && check.usage.seconds == 0)
+sandbox.ingest([nil, nil], count: 0, at: start + 10)
+precondition(sandbox.canSimulate)
+print("Reset, simulation, zero RPM and recovery passed")
+
+let custom = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+try FileManager.default.copyItem(at: Theme.classicURL, to: custom)
+defer { try? FileManager.default.removeItem(at: custom) }
+let file = custom.appendingPathComponent("theme.json")
+let json = try String(contentsOf: file, encoding: .utf8)
+try json.replacingOccurrences(of: "136", with: "157").write(
+  to: file, atomically: true, encoding: .utf8)
+try sandbox.loadTheme(custom)
+precondition(sandbox.theme.wheels[0].position.x == 157)
+try json.replacingOccurrences(of: "Bay.png", with: "../Bay.png").write(
+  to: file, atomically: true, encoding: .utf8)
+do {
+  try sandbox.loadTheme(custom)
+  fatalError("Accepted an invalid theme")
+} catch {}
+precondition(sandbox.theme.wheels[0].position.x == 157)
+try sandbox.loadTheme(nil)
+precondition(sandbox.theme === Theme.classic)
+print("Theme import, validation and restoration passed")

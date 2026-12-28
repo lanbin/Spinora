@@ -35,6 +35,16 @@ struct Rotor: NSViewRepresentable {
       wake.add(spin, forKey: "reflection")
       disc.add(spin, forKey: "spin")
     }
+    override func layout() {
+      super.layout()
+      CATransaction.begin()
+      CATransaction.setDisableActions(true)
+      for layer in [disc, wake] {
+        layer.bounds = bounds
+        layer.position = CGPoint(x: bounds.midX, y: bounds.midY)
+      }
+      CATransaction.commit()
+    }
     required init?(coder: NSCoder) { nil }
     func setSpeed(_ rate: Float) {
       guard rate != disc.speed else { return }
@@ -55,7 +65,7 @@ struct Rotor: NSViewRepresentable {
     }
   }
   func makeNSView(context: Context) -> Wheel {
-    Wheel(frame: NSRect(x: 0, y: 0, width: 144, height: 144))
+    Wheel(frame: NSRect(x: 0, y: 0, width: 212, height: 212))
   }
   func updateNSView(_ view: Wheel, context: Context) {
     view.setSpeed(visible && !reduce ? Float(fan.speed) : 0)

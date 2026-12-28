@@ -26,6 +26,7 @@ c.sample(6000, at: 14)
 precondition(c.turns == 50)
 let view = NSHostingView(rootView: Panel(model: m))
 view.setFrameSize(view.fittingSize)
+precondition(view.bounds.size == NSSize(width: 800, height: 450))
 let window = NSWindow(
   contentRect: view.bounds, styleMask: [.borderless], backing: .buffered, defer: false)
 window.contentView = view
@@ -49,6 +50,6 @@ for (i, wheel) in wheels.enumerated() {
   let second = wheel.presentation()?.transform.m11
   print("rotation", i, first[i] as Any, second as Any)
   precondition(
-    abs(Double(wheel.speed) - (m.fans[i].rpm ?? 0) / 60) < 0.001
+    abs(Double(wheel.speed) - (m.fans[Monitor.displayOrder[i]].rpm ?? 0) / 60) < 0.001
       || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
 }

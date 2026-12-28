@@ -15,14 +15,13 @@ final class Monitor: ObservableObject {
   private var smc = SMC()
   private let prefs: UserDefaults
   @Published var fans: [Fan]
-  @Published var flipped: Bool { didSet { prefs.set(flipped, forKey: "flip") } }
+  static let displayOrder = [1, 0]
   @Published var visible = true
   private var activity: NSObjectProtocol?
   private var timer: Timer?
   private var ticks = 0
   init(_ prefs: UserDefaults = .standard) {
     self.prefs = prefs
-    flipped = prefs.bool(forKey: "flip")
     fans = (0..<2).map { Fan(counter: Counter(turns: prefs.double(forKey: "turns\($0)"))) }
   }
   func poll() {

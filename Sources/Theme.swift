@@ -14,7 +14,16 @@ final class Theme {
       return max(0, rpm * (speedScale ?? defaultScale) + (speedOffsetRPM ?? 0))
     }
   }
+  struct TapeWindow: Decodable {
+    let x, y, width, height, radius, leftDiameter, rightDiameter: CGFloat
+    let tape, glass: String
+  }
+  struct TapeArtwork {
+    let frame: TapeWindow
+    let tape, glass: NSImage
+  }
   struct Manifest: Decodable {
+    let tapeWindow: TapeWindow?
     let version: Int
     let name, background: String
     let offsetY: CGFloat?
@@ -57,6 +66,7 @@ final class Theme {
   let colors: Palette
   let config: Manifest
   let background: NSImage
+  let tapeArtwork: TapeArtwork?
   let wheels: [Wheel]
   let id = UUID()
 
@@ -98,6 +108,17 @@ final class Theme {
     colors = try Palette(manifest.colors)
     config = manifest
     background = try image(manifest.background)
+    if let frame = manifest.tapeWindow {
+      guard (1...800).contains(frame.width), (1...354).contains(frame.height),
+        (0...800).contains(frame.x), (0...354).contains(frame.y),
+        (0...frame.height / 2).contains(frame.radius),
+        (1...1600).contains(frame.leftDiameter), (1...1600).contains(frame.rightDiameter)
+      else { throw Failure.invalid }
+      tapeArtwork = TapeArtwork(
+        frame: frame, tape: try image(frame.tape), glass: try image(frame.glass))
+    } else {
+      tapeArtwork = nil
+    }
     wheels = try [manifest.left, manifest.right].map { p in
       guard (0.0001...1).contains(p.speedScale ?? 1), abs(p.speedOffsetRPM ?? 0) <= 600 else {
         throw Failure.invalid

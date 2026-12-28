@@ -5,6 +5,7 @@
   "speedScale": 0.008,
   "left":  { "x": 236.5, "y": 181.5, "diameter": 72, "rotor": "Spindle.png", "speedOffsetRPM": 0 },
   "right": { "x": 563.5, "y": 181.5, "diameter": 72, "rotor": "Spindle.png", "speedOffsetRPM": 6 },
+  "tapeWindow": { "x": 400, "y": 180, "width": 201, "height": 33, "radius": 4, "tape": "Tape.png", "glass": "Glass.png", "leftDiameter": 246, "rightDiameter": 246 },
   "colors": {
     "background": "#F8EDDC",
     "primary": "#211E20",

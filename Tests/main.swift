@@ -73,13 +73,16 @@ let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
 view.cacheDisplay(in: view.bounds, to: rep)
 try! rep.representation(using: .png, properties: [:])!.write(
   to: URL(fileURLWithPath: "preview.png"))
-func rotors(_ layer: CALayer) -> [CALayer] {
-  if layer.animation(forKey: "spin") != nil { return [layer] }
-  return (layer.sublayers ?? []).flatMap(rotors)
+func rotors(_ layer: CALayer, key: String = "spin") -> [CALayer] {
+  if layer.animation(forKey: key) != nil { return [layer] }
+  return (layer.sublayers ?? []).flatMap { rotors($0, key: key) }
 }
 RunLoop.main.run(until: Date().addingTimeInterval(0.25))
 let wheels = rotors(view.layer!)
 precondition(wheels.count == 2)
+let tapeLayers = rotors(view.layer!, key: "tapeSpin")
+precondition(tapeLayers.count == (m.theme.tapeArtwork == nil ? 0 : 2))
+for (i, layer) in tapeLayers.enumerated() { precondition(layer.speed == wheels[i].speed) }
 let first = wheels.map { $0.presentation()?.transform.m11 }
 RunLoop.main.run(until: Date().addingTimeInterval(0.3))
 for (i, wheel) in wheels.enumerated() {
@@ -91,6 +94,17 @@ for (i, wheel) in wheels.enumerated() {
         m.fans[Monitor.displayOrder[i]].rpm, defaultScale: m.theme.config.speedScale ?? 1) / 60)
       < 0.001
       || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+}
+
+if !tapeLayers.isEmpty && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+  m.ingest([3000, 0], count: 2, at: ProcessInfo.processInfo.systemUptime)
+  RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+  precondition(tapeLayers[0].speed == 0 && wheels[0].speed == 0)
+  precondition(tapeLayers[1].speed == 0.5 && wheels[1].speed == 0.5)
+  m.visible = false
+  RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+  precondition(tapeLayers.allSatisfy { $0.speed == 0 })
+  print("Tape and spindles: independent stop, 30 RPM and pause passed")
 }
 
 let counterView = RollingTotal.Display(frame: NSRect(x: 0, y: 0, width: 144, height: 18))

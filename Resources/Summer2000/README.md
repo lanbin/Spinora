@@ -67,3 +67,19 @@ visual RPM = max(0, measured RPM × speedScale + speedOffsetRPM)
 Summer 2000 uses a global scale of 0.008. With both fans at 4,000 RPM, the left reel shows 32 RPM and the right shows 38 RPM. Set both offsets to zero to preserve the measured speed ratio.
 
 例如两只风扇均为 4,000 RPM，倍率为 0.008，左偏移 0、右偏移 6，画面分别为每分钟 32 圈和 38 圈。将两侧偏移都设为 0 即可保留真实转速比例。
+
+## Tape window / 透明窗
+
+The optional `tapeWindow` object clips the two animated tape coils to a rounded rectangle. Each coil shares its spindle’s center, speed, offset and stop state. The foreground stays fixed.
+
+在 `theme.json` 的 `tapeWindow` 中配置透明窗。左右磁带卷与对应齿轴共用圆心、倍率、偏移和启停状态。删除此对象可以关闭窗内动画。
+
+| Field | Meaning | 说明 |
+| --- | --- | --- |
+| x, y | Window center | 窗口中心，原点在画面左上角 |
+| width, height, radius | Window size and corner radius | 窗宽、窗高与圆角，单位为点 |
+| tape | Rotating coil PNG | 可替换的磁带卷图，圆心居中 |
+| glass | Static transparent overlay | 透明刻度和反光，固定不转 |
+| leftDiameter, rightDiameter | Reel diameters in points | 左右卷径，可调整窗内露出的磁带宽度 |
+
+Spinora 1.3.1+ supports this layer. Earlier versions show the static background.

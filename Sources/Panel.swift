@@ -45,6 +45,12 @@ struct Panel: View {
         Image(nsImage: model.theme.background).resizable().scaledToFill().frame(
           width: 800, height: 354
         ).offset(y: model.theme.config.offsetY ?? 0)
+        if let tape = model.theme.tapeArtwork {
+          TapeWindowView(artwork: tape, model: model).id(model.theme.id)
+            .frame(width: tape.frame.width, height: tape.frame.height)
+            .accessibilityHidden(true)
+            .position(x: tape.frame.x, y: tape.frame.y)
+        }
         ForEach(0..<2) { side in
           let fan = model.fans[Monitor.displayOrder[side]]
           let wheel = model.theme.wheels[side]

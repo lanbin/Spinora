@@ -1,25 +1,30 @@
-<p align="center"><img src="docs/icon.png" width="96" alt=""></p>
+<p align="center"><img src="docs/icon.png" width="88" alt=""></p>
 <h1 align="center">Spinora</h1>
-<p align="center">Every revolution counts. 每一圈，都算数。</p>
-<p align="center"><img src="docs/preview.png" width="540" alt="左右风扇各自的实时转速、运转状态和累计圈数"></p>
+<p align="center">Live fan speeds, estimated revolutions and monitoring time for your Mac.</p>
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+<p align="center">
+  <a href="https://github.com/lanbin/Spinora/releases/latest/download/Spinora-macOS-arm64.zip"><strong>Download for Mac ↓</strong></a> · <a href="https://github.com/lanbin/Spinora/releases">Release notes</a> · <a href="LICENSE">MIT</a>
+</p>
 
-**Spinora** 是用 Swift 写的 Mac 风扇监控应用。两只风扇独立显示，停转时动画也会停。只读转速，不调速，数据保存在本机。
+<p align="center"><img src="docs/preview.png" width="800" alt="Spinora showing both fans, their live RPM and estimated turns, with monitoring time in the center"></p>
 
-## 使用
+## Get started
 
-适用于搭载双风扇的 Apple Silicon MacBook Pro，需 macOS 14 或以上。
+For dual-fan Apple silicon MacBook Pro models running macOS 14 or later. The app interface is in Simplified Chinese.
 
-[下载 Mac 版](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-macOS-arm64.zip) · 本地签名，未经 Apple 公证。也可安装 Xcode 命令行工具后在项目目录运行
+Unzip the download and open **Spinora.app**. The app is locally signed and hasn't been notarized by Apple. To build it yourself, install the Xcode Command Line Tools and run these commands from the project folder.
 
 ```sh
 ./build.sh
 open Spinora.app
 ```
 
-关闭窗口后继续记录，可通过 ⌘Tab、Dock 或菜单栏的风扇图标返回。按 ⌘Q 退出。左侧显示 F1，右侧显示 F0。
+Close the window to keep monitoring in the background. Press **⌘Tab** to switch back, or use the Dock or menu bar icon. Press **⌘Q** to quit.
 
-累计使用时间按有效监测时长计算，关窗后继续计时，休眠和退出时暂停。
+## How it counts
 
-每秒读取一次 RPM，按相邻读数的平均转速估算累计圈数。休眠、退出和读数中断期间不计入。扇叶按实际 RPM 旋转，高速时叠加慢速光轨方便辨认。
-
-[MIT License](LICENSE)
+- **Fans** · F1 appears on the left and F0 on the right. Spinora reads RPM once a second and estimates revolutions from the average of consecutive readings.
+- **Time** · The center clock counts time with valid readings from at least one fan, including zero RPM. The clock pauses when your Mac sleeps or you quit Spinora.
+- **Privacy** · Totals stay on your Mac. Spinora only reads fan speeds and never adjusts them.

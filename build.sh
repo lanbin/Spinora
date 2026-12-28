@@ -12,10 +12,10 @@ fi
 contents="$dest/Contents"
 mkdir -p "$contents/MacOS" "$contents/Resources"
 swiftc -O -swift-version 6 -target arm64-apple-macos14.0 \
-  Sources/{AppDelegate,Counter,Monitor,Panel,Rotor,SMC}.swift "$entry" \
+  Sources/{AppDelegate,Counter,Language,Monitor,Panel,RollingTotal,Rotor,SMC}.swift "$entry" \
   -o "$contents/MacOS/Spinora"
 cp Info.plist "$contents/"
-cp Resources/* "$contents/Resources/"
+cp -R Resources/* "$contents/Resources/"
 codesign --force --sign - "$dest"
 codesign --verify --strict "$dest"
 

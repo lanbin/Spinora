@@ -8,11 +8,11 @@
   <a href="https://github.com/lanbin/Spinora/releases/latest/download/Spinora-macOS-arm64.zip"><strong>Download for Mac ↓</strong></a> · <a href="https://github.com/lanbin/Spinora/releases">Release notes</a> · <a href="LICENSE">MIT</a>
 </p>
 
-<p align="center"><img src="docs/preview.png" width="800" alt="Spinora showing both fans, their live RPM and estimated turns, with monitoring time in the center"></p>
+<p align="center"><img src="docs/preview-en.png" width="800" alt="Spinora showing both fans, their live RPM and estimated turns, with monitoring time in the center"></p>
 
 ## Get started
 
-For dual-fan Apple silicon MacBook Pro models running macOS 14 or later. The app interface is in Simplified Chinese.
+For dual-fan Apple silicon MacBook Pro models running macOS 14 or later. Choose **Spinora → Language** for English, Simplified Chinese, Traditional Chinese or Japanese. The default follows macOS.
 
 Unzip the download and open **Spinora.app**. The app is locally signed and hasn't been notarized by Apple. To build it yourself, install the Xcode Command Line Tools and run these commands from the project folder.
 
@@ -25,6 +25,8 @@ Close the window to keep monitoring in the background. Press **⌘Tab** to switc
 
 ## How it counts
 
-- **Fans** · F1 appears on the left and F0 on the right. Spinora reads RPM once a second and estimates revolutions from the average of consecutive readings.
+- **Fans** · F1 appears on the left and F0 on the right. The display counts up between samples. Spinora reads RPM once a second and estimates revolutions from the average of consecutive readings.
 - **Time** · The center clock counts time with valid readings from at least one fan, including zero RPM. The clock pauses when your Mac sleeps or you quit Spinora.
 - **Privacy** · Totals stay on your Mac. Spinora only reads fan speeds and never adjusts them.
+
+[SAP 72](Resources/SAP72-NOTICE.txt) is distributed under [Apache 2.0](Resources/SAP72-LICENSE.txt).

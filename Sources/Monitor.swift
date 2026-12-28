@@ -17,12 +17,14 @@ final class Monitor: ObservableObject {
   @Published private(set) var usage: UsageTime
   @Published var fans: [Fan]
   static let displayOrder = [1, 0]
+  @Published var language: Language { didSet { prefs.set(language.rawValue, forKey: "language") } }
   @Published var visible = true
   private var activity: NSObjectProtocol?
   private var timer: Timer?
   private var ticks = 0
   init(_ prefs: UserDefaults = .standard) {
     self.prefs = prefs
+    language = Language(rawValue: prefs.string(forKey: "language") ?? "") ?? .system
     usage = UsageTime(seconds: prefs.double(forKey: "usageSeconds"))
     fans = (0..<2).map { Fan(counter: Counter(turns: prefs.double(forKey: "turns\($0)"))) }
   }

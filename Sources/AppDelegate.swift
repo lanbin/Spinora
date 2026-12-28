@@ -14,20 +14,41 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
 
   private func configureMenu() {
+    let t = monitor.language.text
     let menu = NSMenu()
     let appMenu = NSMenu(title: "Spinora")
     menu.addItem(withTitle: "Spinora", action: nil, keyEquivalent: "").submenu = appMenu
+    let languages = NSMenu(title: t("language"))
+    appMenu.addItem(withTitle: t("language"), action: nil, keyEquivalent: "").submenu = languages
+    for language in Language.allCases {
+      let name = language == .system ? t("system") : language.name
+      let option = languages.addItem(
+        withTitle: name, action: #selector(selectLanguage(_:)), keyEquivalent: "")
+      option.target = self
+      option.representedObject = language.rawValue
+      option.state = monitor.language == language ? .on : .off
+    }
+    appMenu.addItem(.separator())
     appMenu.addItem(
-      withTitle: "隐藏 Spinora", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+      withTitle: t("hide"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
     appMenu.addItem(
-      withTitle: "退出 Spinora", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-    let windowMenu = NSMenu(title: "窗口")
-    menu.addItem(withTitle: "窗口", action: nil, keyEquivalent: "").submenu = windowMenu
+      withTitle: t("quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    let windowMenu = NSMenu(title: t("window"))
+    menu.addItem(withTitle: t("window"), action: nil, keyEquivalent: "").submenu = windowMenu
     windowMenu.addItem(
-      withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+      withTitle: t("close"), action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
     windowMenu.addItem(
-      withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
+      withTitle: t("minimize"), action: #selector(NSWindow.performMiniaturize(_:)),
+      keyEquivalent: "m")
     NSApp.mainMenu = menu
+  }
+
+  @objc private func selectLanguage(_ sender: NSMenuItem) {
+    guard let code = sender.representedObject as? String, let language = Language(rawValue: code)
+    else { return }
+    monitor.language = language
+    configureMenu()
+    item.button?.toolTip = "Spinora · " + language.text("tooltip")
   }
 
   private func configureWindow() {
@@ -53,7 +74,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     item.button?.image = NSImage(
       systemSymbolName: "fanblades.fill", accessibilityDescription: "Spinora")
-    item.button?.toolTip = "Spinora · 查看风扇转速和累计圈数"
+    item.button?.toolTip = "Spinora · " + monitor.language.text("tooltip")
     item.button?.target = self
     item.button?.action = #selector(show)
   }
@@ -67,6 +88,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     if let window, !window.isVisible || window.isMiniaturized {
       show()
     }
+  }
+  func windowDidChangeOcclusionState(_ notification: Notification) {
+    monitor.visible = window.occlusionState.contains(.visible)
   }
   func windowWillClose(_ notification: Notification) {
     monitor.visible = false

@@ -1,0 +1,6 @@
+SAP 72 Regular
+Copyright 2019-2023 SAP SE. All rights reserved.
+Source: https://github.com/SAP/theming-base-content/blob/master/content/Base/baseLib/baseTheme/fonts/72-Regular.woff2
+Original SHA-256: c33e1916f644b2f0408ef6d01ee8dbb37a889b0f8d824bc961b43269b3abbf69
+Distributed under Apache License 2.0. See SAP72-LICENSE.txt.
+Spinora converted the original WOFF2 to TrueType with FontTools for Core Text.

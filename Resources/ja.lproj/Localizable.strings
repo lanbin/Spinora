@@ -1,0 +1,17 @@
+"left" = "左ファン";
+"right" = "右ファン";
+"running" = "回転中";
+"stopped" = "停止中";
+"missing" = "取得不可";
+"turns" = "累計回転数";
+"time" = "累計使用時間";
+"timeHelp" = "有効な測定時間です。スリープ中と終了中は含みません。";
+"estimate" = "毎秒の回転速度から推定します。";
+"language" = "言語";
+"system" = "システム設定";
+"hide" = "Spinora を隠す";
+"quit" = "Spinora を終了";
+"window" = "ウインドウ";
+"close" = "ウインドウを閉じる";
+"minimize" = "しまう";
+"tooltip" = "ファンの速度と累計回転数";

@@ -1,0 +1,17 @@
+"left" = "Left fan";
+"right" = "Right fan";
+"running" = "Running";
+"stopped" = "Stopped";
+"missing" = "Unavailable";
+"turns" = "Total turns";
+"time" = "Monitoring time";
+"timeHelp" = "Time with valid readings, excluding sleep and time after quitting.";
+"estimate" = "Estimated from RPM readings taken once a second.";
+"language" = "Language";
+"system" = "System Default";
+"hide" = "Hide Spinora";
+"quit" = "Quit Spinora";
+"window" = "Window";
+"close" = "Close Window";
+"minimize" = "Minimize";
+"tooltip" = "Fan speeds and total turns";

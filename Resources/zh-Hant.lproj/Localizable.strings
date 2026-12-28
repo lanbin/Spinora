@@ -1,0 +1,17 @@
+"left" = "左風扇";
+"right" = "右風扇";
+"running" = "運轉中";
+"stopped" = "已停轉";
+"missing" = "無讀數";
+"turns" = "累計圈數";
+"time" = "累計使用時間";
+"timeHelp" = "累計有效監測時間，睡眠和結束時暫停";
+"estimate" = "依每秒取樣的轉速估算";
+"language" = "語言";
+"system" = "跟隨系統";
+"hide" = "隱藏 Spinora";
+"quit" = "結束 Spinora";
+"window" = "視窗";
+"close" = "關閉視窗";
+"minimize" = "縮到最小";
+"tooltip" = "查看風扇轉速和累計圈數";

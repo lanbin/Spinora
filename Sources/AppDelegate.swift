@@ -32,12 +32,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
   private func configureWindow() {
     let host = NSHostingController(rootView: Panel(model: monitor))
+    host.sizingOptions = []
     window = NSWindow(contentViewController: host)
     window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.isMovableByWindowBackground = true
-    window.setContentSize(NSSize(width: 800, height: 450))
+    let size = NSSize(width: 800, height: 450)
+    window.setFrame(NSRect(origin: .zero, size: size), display: false)
+    window.minSize = size
+    window.maxSize = size
     window.title = "Spinora"
     window.appearance = NSAppearance(named: .darkAqua)
     window.isReleasedWhenClosed = false

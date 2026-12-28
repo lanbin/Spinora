@@ -14,6 +14,7 @@ struct Fan {
 final class Monitor: ObservableObject {
   private var smc = SMC()
   private let prefs: UserDefaults
+  @Published private(set) var usage: UsageTime
   @Published var fans: [Fan]
   static let displayOrder = [1, 0]
   @Published var visible = true
@@ -22,6 +23,7 @@ final class Monitor: ObservableObject {
   private var ticks = 0
   init(_ prefs: UserDefaults = .standard) {
     self.prefs = prefs
+    usage = UsageTime(seconds: prefs.double(forKey: "usageSeconds"))
     fans = (0..<2).map { Fan(counter: Counter(turns: prefs.double(forKey: "turns\($0)"))) }
   }
   func poll() {
@@ -29,10 +31,12 @@ final class Monitor: ObservableObject {
     let now = ProcessInfo.processInfo.systemUptime
     for i in fans.indices { fans[i].update(smc?.read("F\(i)Ac"), now) }
     if fans.contains(where: { $0.rpm == nil }) { smc = nil }
+    usage.sample(at: now, valid: fans.contains { $0.rpm != nil })
     ticks += 1
     if ticks % 10 == 0 { save() }
   }
   func save() {
+    prefs.set(usage.seconds, forKey: "usageSeconds")
     for i in fans.indices { prefs.set(fans[i].counter.turns, forKey: "turns\(i)") }
   }
   func start() {
@@ -49,6 +53,7 @@ final class Monitor: ObservableObject {
       self, selector: #selector(sleeping), name: NSWorkspace.willSleepNotification, object: nil)
   }
   @objc func sleeping() {
+    usage.sample(at: ProcessInfo.processInfo.systemUptime, valid: false)
     save()
     smc = nil
     for i in fans.indices { fans[i].update(nil, ProcessInfo.processInfo.systemUptime) }

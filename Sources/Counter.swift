@@ -16,3 +16,21 @@ struct Counter {
     last = (time, rpm)
   }
 }
+
+struct UsageTime {
+  private(set) var seconds: TimeInterval
+  private var previous: TimeInterval?
+  init(seconds: TimeInterval = 0) { self.seconds = seconds }
+
+  mutating func sample(at now: TimeInterval, valid: Bool) {
+    defer { previous = valid ? now : nil }
+    guard valid, let previous else { return }
+    let interval = now - previous
+    if interval > 0 && interval <= 3 { seconds += interval }
+  }
+
+  var display: String {
+    let total = Int(seconds)
+    return String(format: "%02d:%02d:%02d", total / 3600, total / 60 % 60, total % 60)
+  }
+}

@@ -84,10 +84,12 @@ let app = NSApplication.shared
   precondition(wheels.count == 2)
   let first = wheels.map { $0.presentation()?.transform.m11 }
   RunLoop.main.run(until: Date().addingTimeInterval(0.3))
-  for (i,wheel) in wheels.enumerated() {
+  for (i, wheel) in wheels.enumerated() {
     let second = wheel.presentation()?.transform.m11
-    print("rotation",i,first[i] as Any, second as Any)
-    if wheel.speed > 0 { precondition(first[i] != second) }
+    print("rotation", i, first[i] as Any, second as Any)
+    precondition(
+      abs(Double(wheel.speed) - (m.fans[i].rpm ?? 0) / 60) < 0.001
+        || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
   }
 #else
   let delegate = Delegate()

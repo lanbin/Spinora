@@ -12,10 +12,18 @@ private struct Rotor: NSViewRepresentable {
   final class Wheel: NSView {
     static let image = NSImage(
       contentsOf: Bundle.main.url(forResource: "Rotor", withExtension: "png")!)!
+    static let wakeImage = NSImage(
+      contentsOf: Bundle.main.url(forResource: "Wake", withExtension: "png")!)!
+    let wake = CALayer()
     let disc = CALayer()
     override init(frame: NSRect) {
       super.init(frame: frame)
       wantsLayer = true
+      wake.frame = bounds
+      wake.contents = Self.wakeImage
+      wake.minificationFilter = .trilinear
+      wake.speed = 0
+      layer!.addSublayer(wake)
       disc.frame = bounds
       disc.contents = Self.image
       disc.minificationFilter = .trilinear
@@ -28,6 +36,7 @@ private struct Rotor: NSViewRepresentable {
       spin.timingFunction = CAMediaTimingFunction(name: .linear)
       spin.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
       disc.speed = 0
+      wake.add(spin, forKey: "reflection")
       disc.add(spin, forKey: "spin")
     }
     required init?(coder: NSCoder) { nil }
@@ -38,6 +47,11 @@ private struct Rotor: NSViewRepresentable {
       let local = disc.convertTime(now, from: nil)
       CATransaction.begin()
       CATransaction.setDisableActions(true)
+      // The slower light streaks keep motion legible above the display sampling rate.
+      wake.timeOffset = wake.convertTime(now, from: nil)
+      wake.beginTime = now
+      wake.speed = min(rate, 4.5 * rate / (rate + 26))
+      disc.opacity = max(0.12, 1 / (1 + rate * rate / 260))
       disc.beginTime = now
       disc.timeOffset = local
       disc.speed = rate

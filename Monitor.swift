@@ -3,7 +3,7 @@ import SwiftUI
 struct Fan {
   var counter: Counter
   var rpm: Double?
-  var speed: Double { (rpm ?? 0) / 7500 }
+  var speed: Double { (rpm ?? 0) / 60 }
   mutating func update(_ value: Double?, _ now: Double) {
     rpm = value.flatMap { (0...15000).contains($0) ? $0 : nil }
     counter.sample(rpm, at: now)

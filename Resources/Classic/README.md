@@ -21,3 +21,49 @@ Use plain PNG filenames in this folder, up to 4096 × 4096 px and 24 MiB each. B
 文件名直接写同目录的 PNG 文件名，单张最大 4096 × 4096 像素、24 MiB。两侧可共用素材，底部 96 点保留给实时数据。
 
 Artwork and configuration distributed with Spinora under the MIT license. See LICENSE.
+
+## Dashboard colors / 底栏配色
+
+Add any of these optional fields at the top level of `theme.json`. Colors use six-digit sRGB hex values. Omitted colors use the defaults. The speed multiplier changes the animation only (0.0001–1, default 1).
+
+以下配置放在 `theme.json` 顶层。颜色格式为 `#RRGGBB`，可按需填写。动画倍率只改变画面，不改变转速读数或统计。
+
+```json
+{
+  "speedScale": 0.008,
+  "colors": {
+    "background": "#F8EDDC",
+    "primary": "#211E20",
+    "secondary": "#65574E",
+    "total": "#283E88",
+    "time": "#211E20",
+    "active": "#E94D13",
+    "inactive": "#948579",
+    "divider": "#CEBFAE"
+  }
+}
+```
+
+| Key | Element | 对应区域 |
+| --- | --- | --- |
+| background | Panel fill | 底栏背景 |
+| primary | Fan names and RPM values | 风扇名称和转速数字 |
+| secondary | Captions, status and units | 说明、状态和单位 |
+| total | Revolution counters | 累计圈数 |
+| time | Monitoring clock | 使用时间 |
+| active / inactive | Status dots | 运转和停转指示灯 |
+| divider | Vertical rules | 分隔线 |
+
+## Reel speed / 左右转速差
+
+Each side can override the global `speedScale` and add a signed `speedOffsetRPM` (−600 to 600, default 0). These affect only animation. At zero RPM or with no reading, the reel always stops.
+
+在 `left` 或 `right` 中设置 `speedScale` 可覆盖全局倍率，`speedOffsetRPM` 为动画转速偏移（−600 至 600，默认 0）。只影响画面，停转或无读数时始终静止。
+
+```text
+visual RPM = max(0, measured RPM × speedScale + speedOffsetRPM)
+```
+
+Summer 2000 uses a global scale of 0.008. With both fans at 4,000 RPM, the left reel shows 32 RPM and the right shows 38 RPM. Set both offsets to zero to preserve the measured speed ratio.
+
+例如两只风扇均为 4,000 RPM，倍率为 0.008，左偏移 0、右偏移 6，画面分别为每分钟 32 圈和 38 圈。将两侧偏移都设为 0 即可保留真实转速比例。

@@ -49,6 +49,16 @@ if CommandLine.arguments.contains("--long-count") {
   m.fans[0].counter = Counter(turns: 999_999_999_999)
   m.fans[1].counter = Counter(turns: 12_345_678_901_234)
 }
+if CommandLine.arguments.contains("--summer") {
+  try m.loadTheme(Theme.summerURL)
+  precondition(m.theme.colors.total != .white)
+  let left = m.theme.config.left
+  let right = m.theme.config.right
+  precondition(left.visualRPM(4000, defaultScale: 0.008) == 32)
+  precondition(right.visualRPM(4000, defaultScale: 0.008) == 38)
+  precondition(right.visualRPM(0, defaultScale: 0.008) == 0)
+  precondition(right.visualRPM(nil, defaultScale: 0.008) == 0)
+}
 let view = NSHostingView(rootView: Panel(model: m))
 view.setFrameSize(view.fittingSize)
 precondition(view.bounds.size == NSSize(width: 800, height: 450))
@@ -76,7 +86,10 @@ for (i, wheel) in wheels.enumerated() {
   let second = wheel.presentation()?.transform.m11
   print("rotation", i, first[i] as Any, second as Any)
   precondition(
-    abs(Double(wheel.speed) - (m.fans[Monitor.displayOrder[i]].rpm ?? 0) / 60) < 0.001
+    abs(
+      Double(wheel.speed) - m.theme.wheels[i].position.visualRPM(
+        m.fans[Monitor.displayOrder[i]].rpm, defaultScale: m.theme.config.speedScale ?? 1) / 60)
+      < 0.001
       || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
 }
 

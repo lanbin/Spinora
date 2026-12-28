@@ -29,6 +29,12 @@ Close the window to keep monitoring in the background. Press **⌘Tab** to switc
 - **Simulation** appears when no fan is detected. Start it, then reopen the menu to adjust each virtual fan from 0 to 8,000 RPM. Simulated totals stay separate and are discarded on exit.
 - **Theme** loads a local folder or exports the starter files. [Download the starter kit](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Classic.zip) · [Edit theme.json](Resources/Classic/README.md)
 
+### Summer 2000
+
+Choose **Theme → Summer 2000** for the white cassette. The six-tooth reels use 0.8% of actual RPM, plus 6 visual RPM on the right. Both settings are editable. [Download the editable theme](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Summer-2000.zip).
+
+<p align="center"><img src="docs/summer-2000.png" width="640" alt="Spinora · Summer 2000"></p>
+
 ## How it counts
 
 - **Fans** · F1 appears on the left and F0 on the right. The display counts up between samples. Spinora reads RPM once a second and estimates revolutions from the average of consecutive readings.

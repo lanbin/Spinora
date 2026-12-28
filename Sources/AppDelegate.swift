@@ -31,7 +31,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     let themes = NSMenu(title: t("theme"))
     menu.addItem(withTitle: t("theme"), action: nil, keyEquivalent: "").submenu = themes
-    themes.addItem(withTitle: monitor.theme.config.name, action: nil, keyEquivalent: "")
+    let summer = themes.addItem(
+      withTitle: "Summer 2000", action: #selector(selectSummer), keyEquivalent: "")
+    summer.target = self
+    summer.state = monitor.theme.config.name == "Summer 2000" ? .on : .off
+    if summer.state == .off {
+      themes.addItem(withTitle: monitor.theme.config.name, action: nil, keyEquivalent: "").state =
+        .on
+    }
     themes.addItem(.separator())
     func command(_ parent: NSMenu, _ key: String, _ action: Selector) {
       parent.addItem(withTitle: t(key), action: action, keyEquivalent: "").target = self
@@ -112,6 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       alert.runModal()
     }
   }
+  @objc private func selectSummer() { try? monitor.loadTheme(Theme.summerURL) }
   @objc private func restoreTheme() { try? monitor.loadTheme(nil) }
   @objc private func exportTheme() {
     guard let folder = directory("exportTheme") else { return }

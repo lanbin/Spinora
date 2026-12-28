@@ -4,6 +4,7 @@ struct Rotor: NSViewRepresentable {
   let fan: Fan
   let visible: Bool
   let artwork: Theme.Wheel
+  let speedScale: Double
   @Environment(\.accessibilityReduceMotion) var reduce
 
   final class Wheel: NSView {
@@ -67,6 +68,8 @@ struct Rotor: NSViewRepresentable {
     Wheel(artwork: artwork)
   }
   func updateNSView(_ view: Wheel, context: Context) {
-    view.setSpeed(visible && !reduce ? Float(fan.speed) : 0)
+    view.setSpeed(
+      visible && !reduce
+        ? Float(artwork.position.visualRPM(fan.rpm, defaultScale: speedScale) / 60) : 0)
   }
 }

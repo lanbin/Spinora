@@ -3,13 +3,15 @@ import SwiftUI
 struct RollingTotal: NSViewRepresentable {
   let turns: Int
   let animated: Bool
+  let ink: NSColor
 
   final class Display: NSView {
     // Index from the right so a carry never shifts existing columns.
     private var columns: [CALayer] = []
     private var lastTotal: Int?
     private var pointSize: CGFloat = 14
-    private static var glyphs: [String: CGImage] = [:]
+    var ink: NSColor = .white
+    private var glyphs: [String: CGImage] = [:]
 
     override init(frame: NSRect) {
       super.init(frame: frame)
@@ -21,10 +23,10 @@ struct RollingTotal: NSViewRepresentable {
     // The final cell is blank for digits that only appear after a carry.
     private func strip(_ char: Character, font: NSFont, width: CGFloat) -> CGImage {
       let key = "\(font.pointSize)-" + (char.isNumber ? "digits" : String(char))
-      if let cached = Self.glyphs[key] { return cached }
+      if let cached = glyphs[key] { return cached }
       let image = NSImage(size: NSSize(width: width * 11, height: 18))
       image.lockFocus()
-      let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: NSColor.white]
+      let attrs: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: ink]
       for i in 0..<10 {
         let text = char.isNumber ? String(i) : String(char)
         let size = text.size(withAttributes: attrs)
@@ -34,7 +36,7 @@ struct RollingTotal: NSViewRepresentable {
       }
       image.unlockFocus()
       let result = image.cgImage(forProposedRect: nil, context: nil, hints: nil)!
-      Self.glyphs[key] = result
+      glyphs[key] = result
       return result
     }
 
@@ -99,7 +101,9 @@ struct RollingTotal: NSViewRepresentable {
   }
 
   func makeNSView(context: Context) -> Display {
-    Display(frame: NSRect(x: 0, y: 0, width: 144, height: 18))
+    let display = Display(frame: NSRect(x: 0, y: 0, width: 144, height: 18))
+    display.ink = ink
+    return display
   }
   func updateNSView(_ view: Display, context: Context) {
     view.update(turns, animated: animated)

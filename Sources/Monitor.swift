@@ -42,7 +42,9 @@ final class Monitor: ObservableObject {
   }
   func loadTheme(_ folder: URL?) throws {
     theme = try folder.map { try Theme(folder: $0) } ?? Theme.classic
-    prefs.set(folder?.path, forKey: "themePath")
+    let summer = folder == Theme.summerURL
+    prefs.set(summer, forKey: "summerTheme")
+    prefs.set(summer ? nil : folder?.path, forKey: "themePath")
     menuChanged?()
   }
 
@@ -118,7 +120,11 @@ final class Monitor: ObservableObject {
     for i in fans.indices { prefs.set(fans[i].counter.turns, forKey: "turns\(i)") }
   }
   func start() {
-    if let path = prefs.string(forKey: "themePath") { try? loadTheme(URL(fileURLWithPath: path)) }
+    if prefs.bool(forKey: "summerTheme") {
+      try? loadTheme(Theme.summerURL)
+    } else if let path = prefs.string(forKey: "themePath") {
+      try? loadTheme(URL(fileURLWithPath: path))
+    }
     activity = ProcessInfo.processInfo.beginActivity(
       options: .userInitiatedAllowingIdleSystemSleep, reason: "Sample fan RPM in the menu bar")
     poll()

@@ -29,6 +29,12 @@ open Spinora.app
 - **模拟** 在没有检测到风扇时出现。启动后再次打开菜单，可分别设置左右转速（0–8,000 RPM）。模拟数据仅本次有效，不影响真实记录。
 - **主题** 可载入本地文件夹或导出默认素材。[下载素材包](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Classic.zip) · [查看配置说明](Resources/Classic/README.md)
 
+### Summer 2000
+
+选择 **主题 → Summer 2000** 切换到白色磁带。六齿卷轴按实际转速的 0.8% 播放，右轴动画额外增加 6 RPM，倍率和偏移均可配置。[下载可编辑素材包](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Summer-2000.zip)。
+
+<p align="center"><img src="docs/summer-2000.png" width="640" alt="Spinora · Summer 2000"></p>
+
 ## 统计方式
 
 - **风扇圈数** · 左侧显示 F1，右侧显示 F0。每秒采样一次，根据相邻两次读数的平均转速估算圈数，数字在两次采样之间连续递增。

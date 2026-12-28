@@ -14,24 +14,45 @@
 
 Requires Apple silicon and macOS 14 or later. Live monitoring is designed for dual-fan MacBook Pro models. Fanless Macs can use simulation. Choose **Language** for English, Simplified Chinese, Traditional Chinese or Japanese. The default follows macOS.
 
-Unzip the download and open **Spinora.app**. The app is locally signed and hasn't been notarized by Apple. To build it yourself, install the Xcode Command Line Tools and run these commands from the project folder.
+Unzip the download, drag **Spinora.app** to Applications, then double-click it.
+
+### Apple can’t verify Spinora on first launch?
+
+This build is signed locally and hasn’t been notarized by Apple. Continue only if you downloaded it from [Spinora Releases](https://github.com/lanbin/Spinora/releases/latest) and trust the build.
+
+1. Click **Done** in the alert.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Find Spinora, click **Open Anyway**, then authenticate if prompted and confirm.
+
+Stop if macOS reports damage or detects malware. [See Apple’s guidance](https://support.apple.com/en-us/102445).
+
+<details>
+<summary>Build from source</summary>
+
+Install the Xcode Command Line Tools and run these commands in the project folder.
 
 ```sh
 ./build.sh
 open Spinora.app
 ```
 
-Close the window to keep monitoring in the background. Press **⌘Tab** to switch back, or use the Dock or menu bar icon. Press **⌘Q** to quit.
+</details>
 
 ## Menus
 
 - **Language** switches the interface immediately. **Reset** clears both fan totals, monitoring time or both after confirmation.
 - **Simulation** appears when no fan is detected. Start it, then reopen the menu to adjust each virtual fan from 0 to 8,000 RPM. Simulated totals stay separate and are discarded on exit.
-- **Theme** loads a local folder or exports the starter files. [Download the starter kit](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Classic.zip) · [Edit theme.json](Resources/Classic/README.md)
 
-### Summer 2000
+Close the window to keep monitoring in the background. Press **⌘Tab** to switch back, or use the Dock or menu bar icon. Press **⌘Q** to quit.
 
-Choose **Theme → Summer 2000** for the white cassette. The six-tooth reels use 0.8% of actual RPM, plus 6 visual RPM on the right. Both settings are editable. [Download the editable theme](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Summer-2000.zip).
+## Create a theme
+
+Both themes are built in. Switch between them in **Theme**. To make your own, [edit `theme.json`](docs/themes.md) and replace the PNGs. No build required.
+
+| Example | What to look at | Artwork and config |
+| --- | --- | --- |
+| [Classic](Resources/Classic/theme.json) | Rotor placement and motion trails | [Download example](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Theme-Example-Classic.zip) |
+| [Summer 2000](Resources/Summer2000/theme.json) | Reel speeds, tape window and panel colors | [Download example](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Theme-Example-Summer-2000.zip) |
 
 <p align="center"><img src="docs/summer-2000.png" width="640" alt="Spinora · Summer 2000"></p>
 

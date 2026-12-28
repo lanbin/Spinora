@@ -14,24 +14,45 @@
 
 需要 Apple 芯片和 macOS 14 或更高版本。实时监测适配双风扇 MacBook Pro，无风扇机型可使用模拟模式。默认跟随系统，可在 **语言** 中切换简体中文、繁体中文、英语或日语。
 
-下载解压后打开 **Spinora.app**。应用仅在本地签名，未经 Apple 公证。如需自行构建，请安装 Xcode 命令行工具，在项目目录运行以下命令。
+解压下载的 ZIP，把 **Spinora.app** 拖到「应用程序」，双击打开。
+
+### 首次打开时提示「Apple 无法验证」？
+
+当前版本仅在本地签名，尚未经过 Apple 公证。请先确认文件来自 [Spinora 发布页](https://github.com/lanbin/Spinora/releases/latest)，且你信任该版本。
+
+1. 在提示框中点「完成」。
+2. 打开 **系统设置 → 隐私与安全性**，向下滚动到「安全性」。
+3. 找到 Spinora，点 **仍要打开**，按提示验证身份并确认打开。
+
+如果系统提示应用已损坏或检测到恶意软件，请停止操作。[查看 Apple 官方说明](https://support.apple.com/zh-cn/102445)
+
+<details>
+<summary>从源码构建</summary>
+
+安装 Xcode 命令行工具后，在项目目录运行以下命令。
 
 ```sh
 ./build.sh
 open Spinora.app
 ```
 
-关闭窗口后继续监测。按 **⌘Tab** 切回应用，也可以点击 Dock 或菜单栏图标。按 **⌘Q** 退出。
+</details>
 
 ## 菜单
 
 - **语言** 可即时切换界面语言。**重置** 可单独清零两只风扇的圈数、累计时间，或同时清零，操作前会提示确认。
 - **模拟** 在没有检测到风扇时出现。启动后再次打开菜单，可分别设置左右转速（0–8,000 RPM）。模拟数据仅本次有效，不影响真实记录。
-- **主题** 可载入本地文件夹或导出默认素材。[下载素材包](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Classic.zip) · [查看配置说明](Resources/Classic/README.md)
 
-### Summer 2000
+关闭窗口后继续监测。按 **⌘Tab** 切回应用，也可以点击 Dock 或菜单栏图标。按 **⌘Q** 退出。
 
-选择 **主题 → Summer 2000** 切换到白色磁带。六齿卷轴按实际转速的 0.8% 播放，右轴动画额外增加 6 RPM，倍率和偏移均可配置。[下载可编辑素材包](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Summer-2000.zip)。
+## 主题二创
+
+应用已内置两个主题，可在「主题」菜单切换。制作自己的主题只需编辑 [`theme.json` 配置](docs/themes.md) 并替换 PNG 图片，无需编译。
+
+| 示例 | 适合参考 | 素材与配置 |
+| --- | --- | --- |
+| [Classic](Resources/Classic/theme.json) | 扇叶定位、高速光轨 | [下载示例包](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Theme-Example-Classic.zip) |
+| [Summer 2000](Resources/Summer2000/theme.json) | 齿轴转速差、磁带透明窗、底栏配色 | [下载示例包](https://github.com/lanbin/Spinora/releases/latest/download/Spinora-Theme-Example-Summer-2000.zip) |
 
 <p align="center"><img src="docs/summer-2000.png" width="640" alt="Spinora · Summer 2000"></p>
 
